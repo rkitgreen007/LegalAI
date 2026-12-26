@@ -1,0 +1,1095 @@
+```html
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>legalai.it — Assistente Legale IA e Diritto dell'Immigrazione</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            ink: '#0B0D10',
+            surface: '#F7F8FA',
+            hairline: '#E5E7EB',
+            brand: '#1D4ED8',
+            brandDark: '#1E3A8A',
+            brandTint: '#EFF6FF'
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            serif: ['Newsreader', 'Georgia', 'serif']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    html { scroll-behavior: smooth; }
+    body {
+      background-color: #FFFFFF;
+      color: #0B0D10;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    .legal-serif {
+      font-family: 'Newsreader', Georgia, serif;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @media print {
+      .no-print { display: none !important; }
+      #doc-preview-print {
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-white text-ink antialiased selection:bg-brandTint selection:text-brandDark">
+  <!-- Toast / Status Message Box (no alert()) -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden max-w-sm rounded-xl border border-ink bg-ink px-4 py-3 text-sm text-white shadow-lg transition-all">
+    <div class="flex items-center gap-2.5">
+      <span class="inline-block h-2 w-2 rounded-full bg-blue-400"></span>
+      <span id="toast-text">Operazione completata.</span>
+    </div>
+  </div>
+
+  <!-- Sticky Top Header -->
+  <header class="sticky top-0 z-40 border-b border-hairline bg-white/95 backdrop-blur no-print">
+    <div class="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
+      <!-- Wordmark -->
+      <div class="flex items-center gap-3">
+        <a href="#top" onclick="setActiveTab('assistente')" class="flex items-center gap-2.5 group">
+          <div class="flex h-9 w-9 items-center justify-center rounded-lg bg-ink text-white font-semibold tracking-tight group-hover:bg-brand transition-colors">
+            L
+          </div>
+          <div class="leading-tight">
+            <div class="flex items-center gap-1.5">
+              <span class="text-base font-bold tracking-tight text-ink">legalai.it</span>
+              <span class="rounded-md bg-brandTint px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-brand border border-blue-200">IA</span>
+            </div>
+            <p class="hidden sm:block text-[11px] text-gray-500">Orientamento Immigrazione Italia</p>
+          </div>
+        </a>
+        <span class="hidden lg:inline-flex items-center rounded-full border border-hairline bg-surface px-2.5 py-1 text-[11px] font-medium text-gray-700">
+          IT • Diritto dell'Immigrazione
+        </span>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav aria-label="Navigazione principale" class="hidden md:flex items-center gap-1">
+        <button data-tab="assistente" class="nav-tab rounded-lg px-3 py-1.5 text-sm font-medium transition-colors">Assistente IA</button>
+        <button data-tab="guide" class="nav-tab rounded-lg px-3 py-1.5 text-sm font-medium transition-colors">Guide Immigrazione</button>
+        <button data-tab="documenti" class="nav-tab rounded-lg px-3 py-1.5 text-sm font-medium transition-colors">Documenti</button>
+        <button data-tab="pratiche" class="nav-tab rounded-lg px-3 py-1.5 text-sm font-medium transition-colors">Pratiche &amp; Scadenze</button>
+        <button data-tab="avvocati" class="nav-tab rounded-lg px-3 py-1.5 text-sm font-medium transition-colors">Avvocati</button>
+        <button data-tab="fonti" class="nav-tab rounded-lg px-3 py-1.5 text-sm font-medium transition-colors">Fonti</button>
+      </nav>
+
+      <!-- Actions -->
+      <div class="flex items-center gap-2">
+        <button id="btn-new-chat" type="button" class="inline-flex items-center gap-1.5 rounded-lg border border-hairline bg-white px-3 py-1.5 text-xs sm:text-sm font-medium text-ink hover:border-brand hover:text-brand transition-colors">
+          <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+          <span>Nuova Chat</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Tab Bar -->
+    <div class="flex md:hidden items-center gap-1 overflow-x-auto no-scrollbar border-t border-hairline bg-surface px-3 py-2">
+      <button data-tab="assistente" class="nav-tab shrink-0 rounded-lg px-3 py-1.5 text-xs font-medium">Assistente IA</button>
+      <button data-tab="guide" class="nav-tab shrink-0 rounded-lg px-3 py-1.5 text-xs font-medium">Guide</button>
+      <button data-tab="documenti" class="nav-tab shrink-0 rounded-lg px-3 py-1.5 text-xs font-medium">Documenti</button>
+      <button data-tab="pratiche" class="nav-tab shrink-0 rounded-lg px-3 py-1.5 text-xs font-medium">Pratiche</button>
+      <button data-tab="avvocati" class="nav-tab shrink-0 rounded-lg px-3 py-1.5 text-xs font-medium">Avvocati</button>
+      <button data-tab="fonti" class="nav-tab shrink-0 rounded-lg px-3 py-1.5 text-xs font-medium">Fonti</button>
+    </div>
+  </header>
+
+  <!-- Non-Advisory Banner -->
+  <div id="top" class="border-b border-blue-100 bg-brandTint no-print">
+    <div class="mx-auto flex max-w-7xl flex-col sm:flex-row sm:items-center sm:justify-between gap-2 px-4 py-2 text-xs text-brandDark sm:px-6">
+      <p>
+        <strong>Nota informativa:</strong> legalai.it fornisce orientamento normativo automatizzato sul diritto dell'immigrazione italiano. Non costituisce parere legale né sostituisce l'assistenza di un <strong>Avvocato</strong> iscritto all'Ordine.
+      </p>
+      <span class="shrink-0 font-medium text-brand">Accesso gratuito • Nessuna registrazione</span>
+    </div>
+  </div>
+
+  <main class="mx-auto max-w-7xl px-4 py-8 sm:px-6 space-y-16">
+    <!-- SECTION 1: HERO & INSTANT AI CHAT WORKSPACE -->
+    <section id="section-assistente" class="tab-section space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <!-- Left Hero Copy & Controls -->
+        <div class="lg:col-span-5 space-y-5">
+          <div class="inline-flex items-center gap-2 rounded-full border border-hairline bg-surface px-3 py-1 text-xs font-medium text-gray-700">
+            <span class="h-2 w-2 rounded-full bg-brand"></span>
+            T.U. Immigrazione • Legge 91/1992 • Portale ALI
+          </div>
+          <h1 class="legal-serif text-3xl sm:text-4xl lg:text-[42px] font-semibold leading-[1.12] tracking-tight text-ink">
+            Orientamento legale IA sull'immigrazione in Italia.
+          </h1>
+          <p class="text-sm sm:text-base leading-relaxed text-gray-600">
+            Chiedi chiarimenti su <strong>permesso di soggiorno</strong>, <strong>ricongiungimento familiare</strong>, <strong>decreto flussi</strong>, <strong>cittadinanza italiana</strong> e <strong>protezione internazionale</strong>. Risposte strutturate con riferimenti normativi e bozze pronte all'uso.
+          </p>
+
+          <!-- Suggested Prompts -->
+          <div class="space-y-2">
+            <p class="text-xs font-semibold uppercase tracking-wider text-gray-500">Domande frequenti</p>
+            <div id="prompt-chips" class="flex flex-wrap gap-2"></div>
+          </div>
+
+          <!-- Quick Stats / Trust Strip -->
+          <div class="grid grid-cols-3 gap-3 pt-2">
+            <div class="rounded-xl border border-hairline bg-surface p-3">
+              <div class="text-lg font-bold text-ink">100%</div>
+              <div class="text-[11px] text-gray-600">Gratuito senza account</div>
+            </div>
+            <div class="rounded-xl border border-hairline bg-surface p-3">
+              <div class="text-lg font-bold text-brand">4+</div>
+              <div class="text-[11px] text-gray-600">Modelli atti Questura</div>
+            </div>
+            <div class="rounded-xl border border-hairline bg-surface p-3">
+              <div class="text-lg font-bold text-ink">GDPR</div>
+              <div class="text-[11px] text-gray-600">Anonimizzazione attiva</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Interactive AI Chat Panel -->
+        <div class="lg:col-span-7 rounded-2xl border border-hairline bg-white shadow-sm overflow-hidden flex flex-col">
+          <!-- Chat Header -->
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-hairline bg-surface px-4 py-3">
+            <div class="flex items-center gap-2">
+              <span class="h-2.5 w-2.5 rounded-full bg-emerald-600"></span>
+              <span class="text-sm font-semibold text-ink">Workspace Assistente Immigrazione</span>
+            </div>
+            <label class="inline-flex items-center gap-2 cursor-pointer text-xs font-medium text-gray-700 select-none">
+              <input id="anonymize-toggle" type="checkbox" class="h-4 w-4 rounded border-gray-300 text-brand focus:ring-brand" />
+              <span>Anonimizza dati (CF, passaporto, indirizzi)</span>
+            </label>
+          </div>
+
+          <!-- Messages Stream -->
+          <div id="chat-messages" class="flex-1 space-y-4 p-4 sm:p-5 max-h-[520px] overflow-y-auto bg-white"></div>
+
+          <!-- Follow-up Suggestions -->
+          <div id="followup-bar" class="border-t border-hairline bg-surface/70 px-4 py-2 flex items-center gap-2 overflow-x-auto no-scrollbar"></div>
+
+          <!-- Chat Input Form -->
+          <form id="chat-form" class="border-t border-hairline bg-white p-3 sm:p-4">
+            <label for="chat-input" class="block text-xs font-semibold uppercase tracking-wider text-gray-500 mb-1.5">
+              La tua domanda
+            </label>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <textarea
+                id="chat-input"
+                rows="2"
+                required
+                placeholder="Es. Quali documenti servono per il rinnovo del permesso di soggiorno per lavoro subordinato?"
+                class="flex-1 resize-none rounded-xl border border-hairline bg-surface px-3.5 py-2.5 text-sm text-ink placeholder:text-gray-400 focus:border-brand focus:bg-white focus:outline-none"
+              ></textarea>
+              <button
+                type="submit"
+                class="inline-flex items-center justify-center gap-2 rounded-xl bg-brand px-5 py-2.5 text-sm font-semibold text-white hover:bg-brandDark transition-colors shrink-0"
+              >
+                <span>Invia</span>
+                <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: AREE DELL'IMMIGRAZIONE & GUIDE RAPIDE -->
+    <section id="section-guide" class="tab-section space-y-6 pt-4 border-t border-hairline">
+      <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wider text-brand">Enciclopedia Operativa</p>
+          <h2 class="legal-serif text-2xl sm:text-3xl font-semibold text-ink mt-1">Aree dell'Immigrazione &amp; Guide Rapide</h2>
+          <p class="text-sm text-gray-600 mt-1">Schede sintetiche sui principali istituti del diritto dell'immigrazione italiano.</p>
+        </div>
+        <div id="guide-filters" class="flex flex-wrap gap-1.5"></div>
+      </div>
+
+      <div id="guide-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- SECTION 3: GENERATORE DI DOCUMENTI -->
+    <section id="section-documenti" class="tab-section space-y-6 pt-4 border-t border-hairline">
+      <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wider text-brand">Redazione Guidata</p>
+          <h2 class="legal-serif text-2xl sm:text-3xl font-semibold text-ink mt-1">Generatore di Documenti</h2>
+          <p class="text-sm text-gray-600 mt-1">Compila i campi essenziali: l'anteprima si aggiorna in tempo reale.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 no-print">
+          <button id="btn-copy-doc" type="button" class="rounded-lg border border-hairline bg-white px-3 py-2 text-xs font-semibold text-ink hover:border-brand hover:text-brand transition-colors">Copia testo</button>
+          <button id="btn-print-doc" type="button" class="rounded-lg border border-hairline bg-white px-3 py-2 text-xs font-semibold text-ink hover:border-brand hover:text-brand transition-colors">Stampa</button>
+          <button id="btn-download-txt" type="button" class="rounded-lg bg-brand px-3 py-2 text-xs font-semibold text-white hover:bg-brandDark transition-colors">Scarica .TXT</button>
+          <button id="btn-download-html" type="button" class="rounded-lg bg-ink px-3 py-2 text-xs font-semibold text-white hover:bg-gray-800 transition-colors">Scarica .HTML</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Questionnaire Form -->
+        <div class="lg:col-span-5 rounded-2xl border border-hairline bg-surface p-5 space-y-4 no-print">
+          <div>
+            <label for="doc-template" class="block text-xs font-semibold uppercase tracking-wider text-gray-500 mb-1.5">Modello di atto</label>
+            <select id="doc-template" class="w-full rounded-xl border border-hairline bg-white px-3 py-2.5 text-sm font-medium text-ink focus:border-brand focus:outline-none">
+              <option value="sollecito">Istanza di sollecito Questura</option>
+              <option value="ospitalita">Dichiarazione di ospitalità / cessione fabbricato</option>
+              <option value="accesso">Richiesta accesso agli atti (L. 241/1990)</option>
+              <option value="integrazione">Lettera di accompagnamento integrazione documenti</option>
+            </select>
+          </div>
+
+          <div id="doc-fields" class="space-y-3"></div>
+        </div>
+
+        <!-- Live Preview -->
+        <div class="lg:col-span-7">
+          <div id="doc-preview-print" class="rounded-2xl border border-hairline bg-white p-6 sm:p-8 shadow-sm">
+            <div class="flex items-center justify-between border-b border-hairline pb-3 mb-5">
+              <span class="text-xs font-semibold uppercase tracking-wider text-brand">Anteprima in tempo reale</span>
+              <span id="doc-badge" class="rounded-md bg-surface px-2 py-0.5 text-[11px] font-medium text-gray-600">Bozza orientativa</span>
+            </div>
+            <pre id="doc-preview" class="whitespace-pre-wrap legal-serif text-sm sm:text-[15px] leading-relaxed text-ink"></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: PRATICHE, CALCOLATORE SCADENZE & AGGIORNAMENTI -->
+    <section id="section-pratiche" class="tab-section space-y-6 pt-4 border-t border-hairline">
+      <div>
+        <p class="text-xs font-semibold uppercase tracking-wider text-brand">Monitoraggio &amp; Normativa</p>
+        <h2 class="legal-serif text-2xl sm:text-3xl font-semibold text-ink mt-1">Pratiche, Calcolatore Scadenze &amp; Gazzetta Ufficiale</h2>
+        <p class="text-sm text-gray-600 mt-1">Traccia le fasi della tua pratica, stima i termini di rinnovo e consulta le novità normative.</p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Procedure Tracker -->
+        <div class="lg:col-span-5 rounded-2xl border border-hairline bg-white p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-base font-semibold text-ink">Checklist Pratica</h3>
+            <span id="tracker-progress" class="rounded-full bg-brandTint px-2.5 py-0.5 text-xs font-semibold text-brand">0%</span>
+          </div>
+          <div class="h-2 w-full rounded-full bg-surface overflow-hidden">
+            <div id="tracker-bar" class="h-full bg-brand transition-all duration-300" style="width: 0%"></div>
+          </div>
+          <div class="flex gap-2">
+            <select id="tracker-procedure" class="flex-1 rounded-xl border border-hairline bg-surface px-3 py-2 text-xs font-medium text-ink focus:border-brand focus:outline-none">
+              <option value="kit">Kit Postale (Permesso Lavoro/Famiglia)</option>
+              <option value="questura">Appuntamento Questura (Rilievi Fotodattiloscopici)</option>
+              <option value="cittadinanza">Cittadinanza Portale ALI (Legge 91/1992)</option>
+            </select>
+          </div>
+          <ul id="tracker-list" class="space-y-2.5"></ul>
+        </div>
+
+        <!-- Deadline Calculator -->
+        <div class="lg:col-span-3 rounded-2xl border border-hairline bg-surface p-5 space-y-4">
+          <h3 class="text-base font-semibold text-ink">Calcolatore Scadenze</h3>
+          <div class="space-y-3">
+            <div>
+              <label for="expiry-date" class="block text-xs font-medium text-gray-600 mb-1">Data scadenza permesso</label>
+              <input id="expiry-date" type="date" class="w-full rounded-xl border border-hairline bg-white px-3 py-2 text-sm text-ink focus:border-brand focus:outline-none" />
+            </div>
+            <div>
+              <label for="filing-date" class="block text-xs font-medium text-gray-600 mb-1">Data invio kit / istanza (opz.)</label>
+              <input id="filing-date" type="date" class="w-full rounded-xl border border-hairline bg-white px-3 py-2 text-sm text-ink focus:border-brand focus:outline-none" />
+            </div>
+            <button id="btn-calc-deadline" type="button" class="w-full rounded-xl bg-ink px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand transition-colors">
+              Calcola finestra
+            </button>
+          </div>
+          <div id="deadline-result" class="rounded-xl border border-hairline bg-white p-3.5 text-xs text-gray-700 space-y-1.5">
+            <p class="font-semibold text-ink">Finestra consigliata</p>
+            <p>Inserisci la data di scadenza per verificare l'anticipo utile (in genere 60 giorni prima).</p>
+          </div>
+        </div>
+
+        <!-- Gazzetta Ufficiale Feed -->
+        <div class="lg:col-span-4 rounded-2xl border border-hairline bg-white p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-base font-semibold text-ink">Aggiornamenti Normativi</h3>
+            <span class="text-[11px] font-medium text-gray-500">Sintesi redazionale</span>
+          </div>
+          <div id="updates-feed" class="space-y-3"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 5: ELENCO AVVOCATI -->
+    <section id="section-avvocati" class="tab-section space-y-6 pt-4 border-t border-hairline">
+      <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wider text-brand">Directory Professionisti</p>
+          <h2 class="legal-serif text-2xl sm:text-3xl font-semibold text-ink mt-1">Elenco Avvocati Immigrazionisti</h2>
+          <p class="text-sm text-gray-600 mt-1">Profili dimostrativi di esempio (non verificati in tempo reale). Verifica sempre l'iscrizione all'Ordine.</p>
+        </div>
+        <button id="btn-open-lawyer-modal" type="button" class="inline-flex items-center justify-center rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-white hover:bg-brandDark transition-colors shrink-0">
+          Iscrivi studio (Gratuito)
+        </button>
+      </div>
+
+      <!-- Search & Filters -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 rounded-2xl border border-hairline bg-surface p-4">
+        <input id="lawyer-search" type="text" placeholder="Cerca per nome o materia..." class="rounded-xl border border-hairline bg-white px-3.5 py-2 text-sm text-ink focus:border-brand focus:outline-none" />
+        <select id="lawyer-city" class="rounded-xl border border-hairline bg-white px-3 py-2 text-sm text-ink focus:border-brand focus:outline-none">
+          <option value="">Tutte le città</option>
+          <option value="Milano">Milano</option>
+          <option value="Roma">Roma</option>
+          <option value="Torino">Torino</option>
+          <option value="Bologna">Bologna</option>
+          <option value="Napoli">Napoli</option>
+        </select>
+        <select id="lawyer-lang" class="rounded-xl border border-hairline bg-white px-3 py-2 text-sm text-ink focus:border-brand focus:outline-none">
+          <option value="">Tutte le lingue</option>
+          <option value="Italiano">Italiano</option>
+          <option value="Inglese">Inglese</option>
+          <option value="Francese">Francese</option>
+          <option value="Spagnolo">Spagnolo</option>
+          <option value="Arabo">Arabo</option>
+        </select>
+      </div>
+
+      <div id="lawyers-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- SECTION 6: FONTI UFFICIALI -->
+    <section id="section-fonti" class="tab-section space-y-6 pt-4 border-t border-hairline">
+      <div>
+        <p class="text-xs font-semibold uppercase tracking-wider text-brand">Riferimenti Istituzionali</p>
+        <h2 class="legal-serif text-2xl sm:text-3xl font-semibold text-ink mt-1">Fonti Ufficiali &amp; Trasparenza</h2>
+        <p class="text-sm text-gray-600 mt-1">Portali istituzionali italiani per la consultazione diretta di leggi, circolari e stato pratiche.</p>
+      </div>
+
+      <div id="sources-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="mt-16 border-t border-hairline bg-surface no-print">
+    <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 grid grid-cols-1 md:grid-cols-4 gap-8 text-sm">
+      <div class="md:col-span-2 space-y-2">
+        <div class="flex items-center gap-2">
+          <span class="font-bold text-ink">legalai.it</span>
+          <span class="rounded bg-brandTint px-1.5 py-0.5 text-[10px] font-semibold text-brand">Italia</span>
+        </div>
+        <p class="text-gray-600 text-xs leading-relaxed max-w-md">
+          Piattaforma di orientamento legale automatizzato sul diritto dell'immigrazione italiano. Tutti i testi generati sono bozze informative e non sostituiscono il parere di un Avvocato.
+        </p>
+        <p class="text-xs text-gray-500">Contatti: <a href="mailto:info@legalai.it" class="text-brand underline">info@legalai.it</a></p>
+      </div>
+      <div class="space-y-1.5 text-xs text-gray-600">
+        <p class="font-semibold text-ink uppercase tracking-wider">Privacy &amp; GDPR</p>
+        <p>Elaborazione locale nel browser per le bozze e il tracker.</p>
+        <p>Attiva "Anonimizza dati" prima di incollare codici fiscali o numeri di passaporto.</p>
+      </div>
+      <div class="space-y-1.5 text-xs text-gray-600">
+        <p class="font-semibold text-ink uppercase tracking-wider">Normativa chiave</p>
+        <p>D.Lgs. 286/1998 (T.U. Immigrazione)</p>
+        <p>Legge 91/1992 (Cittadinanza)</p>
+        <p>Legge 241/1990 (Accesso agli atti)</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Lawyer Sign-Up Modal -->
+  <div id="lawyer-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4">
+    <div class="w-full max-w-md rounded-2xl border border-hairline bg-white p-6 shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-semibold text-ink">Iscrivi il tuo studio (Esempio)</h3>
+        <button id="btn-close-lawyer-modal" type="button" class="rounded-lg p-1 text-gray-500 hover:bg-surface hover:text-ink">✕</button>
+      </div>
+      <p class="text-xs text-gray-600">Aggiungi un profilo dimostrativo all'elenco locale di legalai.it per testare la directory.</p>
+      <form id="lawyer-form" class="space-y-3">
+        <input id="new-lawyer-name" type="text" required placeholder="Avv. Nome Cognome" class="w-full rounded-xl border border-hairline px-3 py-2 text-sm focus:border-brand focus:outline-none" />
+        <select id="new-lawyer-city" class="w-full rounded-xl border border-hairline px-3 py-2 text-sm focus:border-brand focus:outline-none">
+          <option value="Milano">Milano</option>
+          <option value="Roma">Roma</option>
+          <option value="Torino">Torino</option>
+          <option value="Bologna">Bologna</option>
+          <option value="Napoli">Napoli</option>
+        </select>
+        <input id="new-lawyer-spec" type="text" required placeholder="Specializzazione (es. Ricongiungimenti, Ricorsi)" class="w-full rounded-xl border border-hairline px-3 py-2 text-sm focus:border-brand focus:outline-none" />
+        <input id="new-lawyer-langs" type="text" value="Italiano, Inglese" placeholder="Lingue parlate" class="w-full rounded-xl border border-hairline px-3 py-2 text-sm focus:border-brand focus:outline-none" />
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" id="btn-cancel-lawyer" class="rounded-xl border border-hairline px-4 py-2 text-sm font-medium text-gray-700">Annulla</button>
+          <button type="submit" class="rounded-xl bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-brandDark">Aggiungi profilo</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // DATI DI DOMINIO (DIRITTO DELL'IMMIGRAZIONE - ITALIA)
+    // =========================================================================
+    const SUGGESTED_PROMPTS = [
+      "Rinnovo permesso di soggiorno per lavoro subordinato: documenti e tempi",
+      "Come funziona il ricongiungimento familiare (art. 29 T.U.)?",
+      "Decreto Flussi e nulla osta Sportello Unico: cosa verificare",
+      "Cittadinanza italiana per residenza (Legge 91/1992): requisiti"
+    ];
+
+    const KNOWLEDGE_BASE = [
+      {
+        keywords: ["rinnovo", "permesso", "lavoro", "subordinato", "kit", "postale"],
+        title: "Rinnovo del permesso di soggiorno per lavoro subordinato",
+        summary: "La domanda di rinnovo va presentata almeno 60 giorni prima della scadenza tramite Kit Postale (Sportello Amico), allegando passaporto, marca da bollo, contratto/UNILAV e redditi.",
+        steps: [
+          "Verifica la scadenza e prepara il Kit Postale (Mod. 209) con marca da bollo telematica.",
+          "Conserva la ricevuta assicurata: consente la prosecuzione dei diritti lavorativi in attesa dell'appuntamento.",
+          "Presentati in Questura per i rilievi fotodattiloscopici nella data indicata."
+        ],
+        citations: ["D.Lgs. 286/1998, art. 5 e art. 13", "D.P.R. 394/1999", "Portale Immigrazione / Poste Italiane"]
+      },
+      {
+        keywords: ["ricongiungimento", "familiare", "coniuge", "figli", "29"],
+        title: "Ricongiungimento familiare e nulla osta SUI",
+        summary: "Consente al titolare di permesso idoneo di richiedere l'ingresso per coniuge, figli minori o genitori a carico, dimostrando reddito minimo e idoneità alloggiativa.",
+        steps: [
+          "Richiedi il certificato di idoneità abitativa (o verifica parametri ASL/Comune per minori).",
+          "Invia la domanda telematica allo Sportello Unico per l'Immigrazione (Portale Ministero dell'Interno).",
+          "Dopo il rilascio del nulla osta, il familiare richiede il visto presso il Consolato italiano."
+        ],
+        citations: ["D.Lgs. 286/1998, art. 29", "Circ. Ministero dell'Interno SUI"]
+      },
+      {
+        keywords: ["flussi", "decreto", "nulla osta", "stagionale"],
+        title: "Decreto Flussi e verifica del nulla osta",
+        summary: "Le quote d'ingresso per lavoro subordinato e stagionale sono disciplinate dal DPCM/Decreto Flussi. Dopo l'invio del click-day, l'istruttoria verifica assenza di motivi ostativi.",
+        steps: [
+          "Controlla lo stato della pratica sul portale del Ministero dell'Interno.",
+          "Verifica eventuali richieste di integrazione documentale o preavvisi di rigetto.",
+          "Entro 8 giorni dall'ingresso in Italia, firma il contratto di soggiorno presso lo SUI."
+        ],
+        citations: ["D.Lgs. 286/1998, art. 22 e art. 24", "D.P.C.M. Programmazione Flussi"]
+      },
+      {
+        keywords: ["cittadinanza", "91/1992", "residenza", "ali", "b1"],
+        title: "Cittadinanza italiana per residenza (Legge 91/1992)",
+        summary: "Richiede continuità di residenza legale (in genere 10 anni per extra-UE, termini ridotti per UE/rifugiati), certificato B1 di italiano e soglie reddituali triennali.",
+        steps: [
+          "Accedi al portale ALI con SPID/CIE e compila il modulo telematico.",
+          "Carica certificazione linguistica B1 (salvo esenzioni), atti di nascita/penali legalizzati e tradotti.",
+          "Monitora le comunicazioni per l'eventuale integrazione o decreto di concessione."
+        ],
+        citations: ["Legge 5 febbraio 1992, n. 91, art. 9", "Portale Servizi Cittadinanza (ALI)"]
+      }
+    ];
+
+    const GUIDES = [
+      { area: "Permesso di Soggiorno", title: "Lavoro, studio e attesa occupazione", desc: "Requisiti di rinnovo, conversione del titolo e tutela in pendenza di procedimento.", cite: "Art. 5-6 D.Lgs. 286/1998" },
+      { area: "Ricongiungimento", title: "Ricongiungimento familiare", desc: "Soglie reddituali, documenti consularizzati e tempistiche del nulla osta SUI.", cite: "Art. 29 D.Lgs. 286/1998" },
+      { area: "Cittadinanza", title: "Cittadinanza italiana", desc: "Residenza, matrimonio, certificazione B1 e gestione istanze sul portale ALI.", cite: "Legge 91/1992" },
+      { area: "Decreto Flussi", title: "Decreto Flussi & Nulla Osta", desc: "Click-day, verifiche dell'Ispettorato del Lavoro e contratto di soggiorno.", cite: "Art. 22 D.Lgs. 286/1998" },
+      { area: "Protezione & Ricorsi", title: "Protezione internazionale e tutele", desc: "Commissione Territoriale, ricorsi giurisdizionali e patrocinio a spese dello Stato.", cite: "D.Lgs. 25/2008" },
+      { area: "Alloggio", title: "Idoneità abitativa e ospitalità", desc: "Cessione di fabbricato, dichiarazione di ospitalità e parametri igienico-sanitari.", cite: "Art. 7 D.Lgs. 286/1998" }
+    ];
+
+    const CHECKLISTS = {
+      kit: [
+        "Verifica passaporto in corso di validità e fotocopie delle pagine utili",
+        "Acquisto marca da bollo telematica e compilazione Mod. 209 (Kit Postale)",
+        "Raccolta contratto/UNILAV, buste paga o CU/redditi",
+        "Spedizione raccomandata A/R tramite Sportello Amico e conservazione ricevuta"
+      ],
+      questura: [
+        "Controllo convocazione (SMS/PEC/portale) con data e orario",
+        "4 foto tessera conformi agli standard ICAO",
+        "Originale ricevuta postale + passaporto + permesso scaduto",
+        "Consegna eventuali integrazioni richieste dall'Ufficio Immigrazione"
+      ],
+      cittadinanza: [
+        "Accesso al portale ALI con SPID/CIE e versamento contributo € 250",
+        "Certificato penale del Paese d'origine (e transito) tradotto e legalizzato",
+        "Certificazione lingua italiana livello B1 (se dovuta)",
+        "Verifica stato istruttoria e notifica del decreto"
+      ]
+    };
+
+    const UPDATES = [
+      { date: "Dic 2026", title: "Circolare operativa su conversioni e tempi SUI", body: "Chiarimenti sulle procedure di verifica documentale per i nulla osta in corso." },
+      { date: "Nov 2026", title: "Aggiornamento modulistica digitale Questure", body: "Ottimizzazione delle ricevute di prenotazione per gli appuntamenti di rinnovo." },
+      { date: "Ott 2026", title: "Linee guida idoneità alloggiativa territoriale", body: "Coordinamento tra Comuni e Sportelli Unici per le istanze di ricongiungimento." }
+    ];
+
+    let LAWYERS = [
+      { name: "Avv. Elena Conti", city: "Milano", spec: "Permessi lavoro, Decreto Flussi, contenzioso TAR", langs: ["Italiano", "Inglese", "Francese"], note: "Esempio demo" },
+      { name: "Avv. Marco Ferretti", city: "Roma", spec: "Ricongiungimenti familiari, cittadinanza ALI", langs: ["Italiano", "Inglese", "Spagnolo"], note: "Esempio demo" },
+      { name: "Avv. Samira Haddad", city: "Torino", spec: "Protezione internazionale, ricorsi, solleciti Questura", langs: ["Italiano", "Francese", "Arabo"], note: "Esempio demo" },
+      { name: "Avv. Luca Benedetti", city: "Bologna", spec: "Idoneità abitativa, immigrazione qualificata", langs: ["Italiano", "Inglese"], note: "Esempio demo" },
+      { name: "Avv. Chiara Esposito", city: "Napoli", spec: "Accesso agli atti, cittadinanza iuris sanguinis/matrimonio", langs: ["Italiano", "Spagnolo"], note: "Esempio demo" }
+    ];
+
+    const SOURCES = [
+      { name: "Normattiva", desc: "Portale della legge vigente: D.Lgs. 286/1998, L. 91/1992, L. 241/1990.", url: "https://www.normattiva.it" },
+      { name: "Gazzetta Ufficiale", desc: "Pubblicazioni ufficiali, decreti flussi e atti normativi.", url: "https://www.gazzettaufficiale.it" },
+      { name: "Portale Immigrazione", desc: "Informazioni su Kit Postale, prenotazioni e procedure.", url: "https://www.portaleimmigrazione.it" },
+      { name: "Ministero dell'Interno", desc: "Sportello Unico Immigrazione e servizi cittadinanza ALI.", url: "https://www.interno.gov.it" }
+    ];
+
+    // =========================================================================
+    // UTILITY & TOAST
+    // =========================================================================
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      document.getElementById("toast-text").textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add("hidden"), 2800);
+    }
+
+    function anonymizeText(text) {
+      return text
+        .replace(/\b[A-Z]{6}\d{2}[A-Z]\d{2}[A-Z]\d{3}[A-Z]\b/gi, "[CF_ANONIMIZZATO]")
+        .replace(/\b[A-Z]{1,2}\d{6,8}\b/g, "[PASSAPORTO_ANONIMIZZATO]")
+        .replace(/\b(via|viale|piazza|corso)\s+[A-Za-zÀ-ÿ\s']+\d+/gi, "[INDIRIZZO_ANONIMIZZATO]");
+    }
+
+    // =========================================================================
+    // NAVIGATION TABS
+    // =========================================================================
+    function setActiveTab(tab) {
+      document.querySelectorAll(".nav-tab").forEach(btn => {
+        const active = btn.dataset.tab === tab;
+        btn.classList.toggle("bg-ink", active);
+        btn.classList.toggle("text-white", active);
+        btn.classList.toggle("text-gray-700", !active);
+        btn.classList.toggle("hover:bg-surface", !active);
+      });
+      const target = document.getElementById("section-" + tab);
+      if (target) {
+        target.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }
+
+    document.querySelectorAll(".nav-tab").forEach(btn => {
+      btn.addEventListener("click", () => setActiveTab(btn.dataset.tab));
+    });
+
+    // =========================================================================
+    // CHAT WORKSPACE
+    // =========================================================================
+    const chatMessagesEl = document.getElementById("chat-messages");
+    const followupBarEl = document.getElementById("followup-bar");
+    let chatHistory = [];
+
+    function buildAiResponse(query) {
+      const q = query.toLowerCase();
+      let matched = KNOWLEDGE_BASE.find(item => item.keywords.some(k => q.includes(k)));
+      if (!matched) {
+        matched = {
+          title: "Orientamento generale sul procedimento amministrativo",
+          summary: "Per le istanze rivolte a Questura o Sportello Unico per l'Immigrazione è fondamentale verificare i termini di legge, la ricevuta di protocollo e l'eventuale preavviso di rigetto ex art. 10-bis L. 241/1990.",
+          steps: [
+            "Raccogli ricevute, protocolli e documenti d'identità in ordine cronologico.",
+            "Se la pratica supera i termini ordinari, valuta un sollecito formale o l'accesso agli atti.",
+            "In caso di diniego o criticità, consulta un Avvocato per i termini di ricorso."
+          ],
+          citations: ["D.Lgs. 286/1998", "Legge 241/1990, art. 10-bis"]
+        };
+      }
+      return matched;
+    }
+
+    function renderChat() {
+      chatMessagesEl.innerHTML = "";
+      chatHistory.forEach(msg => {
+        const wrap = document.createElement("div");
+        if (msg.role === "user") {
+          wrap.className = "flex justify-end";
+          wrap.innerHTML = `
+            <div class="max-w-[85%] rounded-2xl rounded-tr-sm bg-ink px-4 py-3 text-sm text-white">
+              <p class="whitespace-pre-wrap">${escapeHtml(msg.text)}</p>
+            </div>
+          `;
+        } else {
+          const d = msg.data;
+          wrap.className = "flex justify-start";
+          wrap.innerHTML = `
+            <div class="w-full rounded-2xl rounded-tl-sm border border-hairline bg-surface p-4 space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-semibold uppercase tracking-wider text-brand">Risposta strutturata • legalai.it</span>
+                <span class="text-[11px] text-gray-500">Solo orientamento</span>
+              </div>
+              <h3 class="text-sm sm:text-base font-semibold text-ink">${escapeHtml(d.title)}</h3>
+              <p class="text-sm leading-relaxed text-gray-700">${escapeHtml(d.summary)}</p>
+              <ol class="list-decimal pl-5 space-y-1 text-xs sm:text-sm text-gray-700">
+                ${d.steps.map(s => `<li>${escapeHtml(s)}</li>`).join("")}
+              </ol>
+              <div class="flex flex-wrap gap-1.5 pt-1">
+                ${d.citations.map(c => `<span class="rounded-md border border-blue-200 bg-brandTint px-2 py-0.5 text-[11px] font-medium text-brandDark">${escapeHtml(c)}</span>`).join("")}
+              </div>
+            </div>
+          `;
+        }
+        chatMessagesEl.appendChild(wrap);
+      });
+      chatMessagesEl.scrollTop = chatMessagesEl.scrollHeight;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderFollowups() {
+      const items = [
+        "Redigi un sollecito per la Questura",
+        "Quali sono i termini per l'accesso agli atti?",
+        "Come si calcola il reddito per il ricongiungimento?"
+      ];
+      followupBarEl.innerHTML = `<span class="text-[11px] font-medium text-gray-500 shrink-0">Approfondisci:</span>` +
+        items.map(txt => `
+          <button type="button" class="followup-btn shrink-0 rounded-full border border-hairline bg-white px-3 py-1 text-xs text-gray-700 hover:border-brand hover:text-brand transition-colors">
+            ${escapeHtml(txt)}
+          </button>
+        `).join("");
+
+      followupBarEl.querySelectorAll(".followup-btn").forEach(btn => {
+        btn.addEventListener("click", () => submitQuestion(btn.textContent.trim()));
+      });
+    }
+
+    function submitQuestion(rawText) {
+      const anon = document.getElementById("anonymize-toggle").checked;
+      const cleanText = anon ? anonymizeText(rawText) : rawText;
+      chatHistory.push({ role: "user", text: cleanText });
+      const aiData = buildAiResponse(cleanText);
+      chatHistory.push({ role: "ai", data: aiData });
+      renderChat();
+    }
+
+    function initChat() {
+      chatHistory = [
+        {
+          role: "ai",
+          data: {
+            title: "Benvenuto su legalai.it",
+            summary: "Puoi farmi una domanda in italiano su permessi di soggiorno, ricongiungimenti, decreto flussi o cittadinanza. Attiva 'Anonimizza dati' se incolli codici fiscali o estremi del passaporto.",
+            steps: [
+              "Seleziona un prompt rapido oppure scrivi la tua situazione.",
+              "Consulta le fonti citate (D.Lgs. 286/1998, Legge 91/1992).",
+              "Passa alla scheda Documenti per generare una bozza di sollecito o ospitalità."
+            ],
+            citations: ["D.Lgs. 286/1998", "Legge 91/1992", "Portale Immigrazione"]
+          }
+        }
+      ];
+      renderChat();
+      renderFollowups();
+    }
+
+    document.getElementById("prompt-chips").innerHTML = SUGGESTED_PROMPTS.map(p => `
+      <button type="button" class="prompt-chip rounded-xl border border-hairline bg-white px-3 py-1.5 text-left text-xs font-medium text-gray-700 hover:border-brand hover:bg-brandTint/50 hover:text-brand transition-colors">
+        ${escapeHtml(p)}
+      </button>
+    `).join("");
+
+    document.querySelectorAll(".prompt-chip").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.getElementById("chat-input").value = btn.textContent.trim();
+        submitQuestion(btn.textContent.trim());
+      });
+    });
+
+    document.getElementById("chat-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const input = document.getElementById("chat-input");
+      const val = input.value.trim();
+      if (!val) return;
+      submitQuestion(val);
+      input.value = "";
+    });
+
+    document.getElementById("btn-new-chat").addEventListener("click", () => {
+      setActiveTab("assistente");
+      initChat();
+      showToast("Nuova conversazione avviata.");
+    });
+
+    // =========================================================================
+    // GUIDE & AREE
+    // =========================================================================
+    let activeGuideArea = "Tutte";
+    function renderGuides() {
+      const areas = ["Tutte", ...new Set(GUIDES.map(g => g.area))];
+      document.getElementById("guide-filters").innerHTML = areas.map(area => {
+        const active = area === activeGuideArea;
+        return `<button type="button" data-area="${escapeHtml(area)}" class="guide-filter rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${active ? "bg-brand text-white" : "border border-hairline bg-white text-gray-700 hover:border-brand"}">${escapeHtml(area)}</button>`;
+      }).join("");
+
+      document.querySelectorAll(".guide-filter").forEach(btn => {
+        btn.addEventListener("click", () => {
+          activeGuideArea = btn.dataset.area;
+          renderGuides();
+        });
+      });
+
+      const filtered = activeGuideArea === "Tutte" ? GUIDES : GUIDES.filter(g => g.area === activeGuideArea);
+      document.getElementById("guide-grid").innerHTML = filtered.map(g => `
+        <article class="rounded-2xl border border-hairline bg-white p-5 flex flex-col justify-between gap-4 hover:border-brand/50 transition-colors">
+          <div class="space-y-2">
+            <span class="inline-block rounded-md bg-brandTint px-2 py-0.5 text-[11px] font-semibold text-brand">${escapeHtml(g.area)}</span>
+            <h3 class="text-base font-semibold text-ink">${escapeHtml(g.title)}</h3>
+            <p class="text-sm text-gray-600 leading-relaxed">${escapeHtml(g.desc)}</p>
+          </div>
+          <div class="flex items-center justify-between border-t border-hairline pt-3 text-xs">
+            <span class="font-medium text-gray-500">${escapeHtml(g.cite)}</span>
+            <button type="button" onclick="askFromGuide('${escapeHtml(g.title)}')" class="font-semibold text-brand hover:underline">Chiedi all'IA →</button>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    function askFromGuide(title) {
+      setActiveTab("assistente");
+      document.getElementById("chat-input").value = "Approfondisci: " + title;
+      submitQuestion("Approfondisci: " + title);
+    }
+
+    // =========================================================================
+    // GENERATORE DI DOCUMENTI
+    // =========================================================================
+    const DOC_SCHEMAS = {
+      sollecito: {
+        badge: "Istanza di sollecito • Questura",
+        fields: [
+          { id: "questura", label: "Questura / Ufficio Immigrazione", placeholder: "Questura di Torino — Ufficio Immigrazione" },
+          { id: "richiedente", label: "Nome e Cognome richiedente", placeholder: "Mario Rossi" },
+          { id: "pratica", label: "N. Pratica / Assicurata Kit", placeholder: "240112345678" },
+          { id: "dataInvio", label: "Data presentazione istanza", placeholder: "15/03/2026" }
+        ],
+        build: (v) => `Spett.le ${v.questura || "[Questura competente]"}
+Ufficio Immigrazione
+
+OGGETTO: Istanza di sollecito e richiesta informazioni sullo stato del procedimento
+Pratica / Assicurata n. ${v.pratica || "[Numero pratica]"} — Presentata in data ${v.dataInvio || "[Data]"}
+
+Il/La sottoscritto/a ${v.richiedente || "[Nome e Cognome]"}, in qualità di richiedente, espone quanto segue:
+In data ${v.dataInvio || "[Data]"} ha presentato istanza relativa al procedimento indicato in oggetto (rif. ${v.pratica || "[Numero pratica]"}). Considerato il tempo trascorso e l'interesse legittimo alla definizione del procedimento ai sensi della Legge 241/1990, si chiede cortesemente di voler comunicare lo stato dell'istruttoria e l'eventuale data di convocazione.
+
+Si allegano: copia ricevuta/protocollo e documento di identità.
+
+Luogo e data: ________________________
+Firma: ________________________________
+
+[Bozza orientativa generata da legalai.it — non costituisce parere legale]`
+      },
+      ospitalita: {
+        badge: "Art. 7 D.Lgs. 286/1998 • Ospitalità",
+        fields: [
+          { id: "dichiarante", label: "Dichiarante (proprietario/conduttore)", placeholder: "Giulia Bianchi" },
+          { id: "ospite", label: "Persona ospitata", placeholder: "Ahmed Mansour" },
+          { id: "immobile", label: "Indirizzo immobile", placeholder: "Via Roma 12, Torino" },
+          { id: "decorrenza", label: "Data inizio ospitalità", placeholder: "01/01/2027" }
+        ],
+        build: (v) => `DICHIARAZIONE DI OSPITALITÀ / CESSIONE DI FABBRICATO
+(Art. 7 D.Lgs. 286/1998)
+
+Il/La sottoscritto/a ${v.dichiarante || "[Nome e Cognome dichiarante]"}, dichiara di ospitare a decorrere dal ${v.decorrenza || "[Data]"} presso l'immobile sito in ${v.immobile || "[Indirizzo completo]"}:
+
+- ${v.ospite || "[Nome e Cognome ospite]"}
+
+La presente dichiarazione è resa ai fini degli adempimenti di pubblica sicurezza e immigrazione.
+
+Luogo e data: ________________________
+Firma: ________________________________
+
+[Bozza orientativa generata da legalai.it]`
+      },
+      accesso: {
+        badge: "Legge 241/1990 • Accesso agli atti",
+        fields: [
+          { id: "ente", label: "Amministrazione destinataria", placeholder: "Prefettura / Sportello Unico Immigrazione" },
+          { id: "istante", label: "Nome e Cognome istante", placeholder: "Sofia Conti" },
+          { id: "protocollo", label: "Riferimento / Protocollo", placeholder: "PROT-2026-00981" },
+          { id: "oggettoAtto", label: "Atti richiesti", placeholder: "Verbali istruttori e note interne" }
+        ],
+        build: (v) => `ISTANZA DI ACCESSO DOCUMENTALE AGLI ATTI
+(Art. 22 ss. Legge 7 agosto 1990, n. 241)
+
+Spett.le ${v.ente || "[Amministrazione]"}
+
+Il/La sottoscritto/a ${v.istante || "[Nome e Cognome]"}, in relazione al procedimento rif. ${v.protocollo || "[Protocollo]"}, chiede l'accesso e l'estrazione di copia dei seguenti atti: ${v.oggettoAtto || "[Specificare atti]"}.
+
+Motivazione: tutela di posizione giuridicamente rilevante connessa al procedimento amministrativo in corso.
+
+Luogo e data: ________________________
+Firma: ________________________________
+
+[Bozza orientativa generata da legalai.it]`
+      },
+      integrazione: {
+        badge: "Integrazione documentale",
+        fields: [
+          { id: "ufficio", label: "Ufficio destinatario", placeholder: "Questura di Milano" },
+          { id: "interessato", label: "Nome e Cognome interessato", placeholder: "Carlos Mendez" },
+          { id: "rif", label: "Rif. pratica / richiesta", placeholder: "INT-4412" },
+          { id: "elenco", label: "Documenti allegati", placeholder: "CU, contratto, certificato idoneità" }
+        ],
+        build: (v) => `LETTERA DI ACCOMPAGNAMENTO — INTEGRAZIONE DOCUMENTI
+
+Spett.le ${v.ufficio || "[Ufficio]"}
+Rif. pratica: ${v.rif || "[Riferimento]"}
+
+Il/La sottoscritto/a ${v.interessato || "[Nome e Cognome]"} trasmette in allegato la documentazione integrativa richiesta:
+- ${v.elenco || "[Elenco documenti]"}
+
+Resta a disposizione per eventuali ulteriori chiarimenti.
+
+Luogo e data: ________________________
+Firma: ________________________________
+
+[Bozza orientativa generata da legalai.it]`
+      }
+    };
+
+    const docValues = {};
+    function renderDocFields() {
+      const tplKey = document.getElementById("doc-template").value;
+      const schema = DOC_SCHEMAS[tplKey];
+      document.getElementById("doc-badge").textContent = schema.badge;
+
+      const container = document.getElementById("doc-fields");
+      container.innerHTML = schema.fields.map(f => {
+        const current = docValues[f.id] || "";
+        return `
+          <div>
+            <label for="df-${f.id}" class="block text-xs font-medium text-gray-700 mb-1">${escapeHtml(f.label)}</label>
+            <input id="df-${f.id}" data-field="${f.id}" type="text" value="${escapeHtml(current)}" placeholder="${escapeHtml(f.placeholder)}" class="doc-input w-full rounded-xl border border-hairline bg-white px-3 py-2 text-sm text-ink focus:border-brand focus:outline-none" />
+          </div>
+        `;
+      }).join("");
+
+      container.querySelectorAll(".doc-input").forEach(inp => {
+        inp.addEventListener("input", () => {
+          docValues[inp.dataset.field] = inp.value;
+          updateDocPreview();
+        });
+      });
+
+      updateDocPreview();
+    }
+
+    function updateDocPreview() {
+      const tplKey = document.getElementById("doc-template").value;
+      const schema = DOC_SCHEMAS[tplKey];
+      const text = schema.build(docValues);
+      document.getElementById("doc-preview").textContent = text;
+    }
+
+    document.getElementById("doc-template").addEventListener("change", renderDocFields);
+
+    document.getElementById("btn-copy-doc").addEventListener("click", () => {
+      const text = document.getElementById("doc-preview").textContent;
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      showToast("Testo del documento copiato negli appunti.");
+    });
+
+    document.getElementById("btn-print-doc").addEventListener("click", () => window.print());
+
+    function downloadFile(content, filename, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Scaricato " + filename);
+    }
+
+    document.getElementById("btn-download-txt").addEventListener("click", () => {
+      downloadFile(document.getElementById("doc-preview").textContent, "bozza-legalai.txt", "text/plain;charset=utf-8");
+    });
+
+    document.getElementById("btn-download-html").addEventListener("click", () => {
+      const text = escapeHtml(document.getElementById("doc-preview").textContent);
+      const html = `<!DOCTYPE html><html lang="it"><head><meta charset="UTF-8"><title>Bozza legalai.it</title><style>body{font-family:Georgia,serif;max-width:720px;margin:40px auto;line-height:1.6;white-space:pre-wrap;}</style></head><body>${text}</body></html>`;
+      downloadFile(html, "bozza-legalai.html", "text/html;charset=utf-8");
+    });
+
+    // =========================================================================
+    // PRATICHE TRACKER, DEADLINES & UPDATES
+    // =========================================================================
+    const checkedState = {};
+    function renderTracker() {
+      const proc = document.getElementById("tracker-procedure").value;
+      const items = CHECKLISTS[proc] || [];
+      const listEl = document.getElementById("tracker-list");
+
+      listEl.innerHTML = items.map((label, idx) => {
+        const key = `${proc}-${idx}`;
+        const checked = !!checkedState[key];
+        return `
+          <li>
+            <label class="flex items-start gap-2.5 rounded-xl border border-hairline bg-surface p-3 text-xs sm:text-sm cursor-pointer hover:border-brand/50 transition-colors">
+              <input type="checkbox" data-key="${key}" class="tracker-cb mt-0.5 h-4 w-4 rounded border-gray-300 text-brand focus:ring-brand" ${checked ? "checked" : ""} />
+              <span class="${checked ? "line-through text-gray-400" : "text-ink"}">${escapeHtml(label)}</span>
+            </label>
+          </li>
+        `;
+      }).join("");
+
+      listEl.querySelectorAll(".tracker-cb").forEach(cb => {
+        cb.addEventListener("change", () => {
+          checkedState[cb.dataset.key] = cb.checked;
+          renderTracker();
+        });
+      });
+
+      const done = items.filter((_, idx) => checkedState[`${proc}-${idx}`]).length;
+      const pct = items.length ? Math.round((done / items.length) * 100) : 0;
+      document.getElementById("tracker-progress").textContent = pct + "%";
+      document.getElementById("tracker-bar").style.width = pct + "%";
+    }
+
+    document.getElementById("tracker-procedure").addEventListener("change", renderTracker);
+
+    document.getElementById("btn-calc-deadline").addEventListener("click", () => {
+      const expVal = document.getElementById("expiry-date").value;
+      const resEl = document.getElementById("deadline-result");
+      if (!expVal) {
+        resEl.innerHTML = `<p class="font-semibold text-brandDark">Data mancante</p><p>Seleziona la data di scadenza del permesso.</p>`;
+        return;
+      }
+      const exp = new Date(expVal + "T00:00:00");
+      const ideal = new Date(exp);
+      ideal.setDate(ideal.getDate() - 60);
+      const fmt = (d) => d.toLocaleDateString("it-IT", { day: "2-digit", month: "2-digit", year: "numeric" });
+
+      const filingVal = document.getElementById("filing-date").value;
+      let statusNote = "Invia il rinnovo entro la finestra indicata.";
+      if (filingVal) {
+        const filing = new Date(filingVal + "T00:00:00");
+        statusNote = filing <= exp
+          ? "Invio effettuato entro la scadenza: risulti in termini ordinari."
+          : "Invio successivo alla scadenza: verifica con un Avvocato eventuali profili di tardività.";
+      }
+
+      resEl.innerHTML = `
+        <p class="font-semibold text-ink">Apertura consigliata: ${fmt(ideal)}</p>
+        <p>Scadenza titolo: ${fmt(exp)}</p>
+        <p class="text-brandDark font-medium">${escapeHtml(statusNote)}</p>
+      `;
+    });
+
+    document.getElementById("updates-feed").innerHTML = UPDATES.map(u => `
+      <div class="rounded-xl border border-hairline bg-surface p-3.5 space-y-1">
+        <div class="flex items-center justify-between text-[11px]">
+          <span class="font-semibold text-brand">${escapeHtml(u.date)}</span>
+          <span class="text-gray-500">Normativa</span>
+        </div>
+        <h4 class="text-sm font-semibold text-ink">${escapeHtml(u.title)}</h4>
+        <p class="text-xs text-gray-600 leading-relaxed">${escapeHtml(u.body)}</p>
+      </div>
+    `).join("");
+
+    // =========================================================================
+    // ELENCO AVVOCATI & MODAL
+    // =========================================================================
+    function renderLawyers() {
+      const q = document.getElementById("lawyer-search").value.trim().toLowerCase();
+      const city = document.getElementById("lawyer-city").value;
+      const lang = document.getElementById("lawyer-lang").value;
+
+      const filtered = LAWYERS.filter(l => {
+        const matchQ = !q || l.name.toLowerCase().includes(q) || l.spec.toLowerCase().includes(q);
+        const matchCity = !city || l.city === city;
+        const matchLang = !lang || l.langs.includes(lang);
+        return matchQ && matchCity && matchLang;
+      });
+
+      document.getElementById("lawyers-grid").innerHTML = filtered.length ? filtered.map(l => `
+        <article class="rounded-2xl border border-hairline bg-white p-5 space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h3 class="text-base font-semibold text-ink">${escapeHtml(l.name)}</h3>
+              <p class="text-xs font-medium text-brand">${escapeHtml(l.city)} • ${escapeHtml(l.note)}</p>
+            </div>
+            <span class="rounded-md bg-surface px-2 py-0.5 text-[10px] font-semibold text-gray-600">Esempio</span>
+          </div>
+          <p class="text-sm text-gray-700">${escapeHtml(l.spec)}</p>
+          <div class="flex flex-wrap gap-1.5 pt-1">
+            ${l.langs.map(lg => `<span class="rounded-full border border-hairline px-2.5 py-0.5 text-[11px] text-gray-700">${escapeHtml(lg)}</span>`).join("")}
+          </div>
+        </article>
+      `).join("") : `<p class="col-span-full text-sm text-gray-500">Nessun profilo corrispondente ai filtri selezionati.</p>`;
+    }
+
+    ["lawyer-search", "lawyer-city", "lawyer-lang"].forEach(id => {
+      document.getElementById(id).addEventListener("input", renderLawyers);
+      document.getElementById(id).addEventListener("change", renderLawyers);
+    });
+
+    const lawyerModal = document.getElementById("lawyer-modal");
+    function toggleLawyerModal(show) {
+      lawyerModal.classList.toggle("hidden", !show);
+      lawyerModal.classList.toggle("flex", show);
+    }
+    document.getElementById("btn-open-lawyer-modal").addEventListener("click", () => toggleLawyerModal(true));
+    document.getElementById("btn-close-lawyer-modal").addEventListener("click", () => toggleLawyerModal(false));
+    document.getElementById("btn-cancel-lawyer").addEventListener("click", () => toggleLawyerModal(false));
+
+    document.getElementById("lawyer-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = document.getElementById("new-lawyer-name").value.trim();
+      const city = document.getElementById("new-lawyer-city").value;
+      const spec = document.getElementById("new-lawyer-spec").value.trim();
+      const langs = document.getElementById("new-lawyer-langs").value.split(",").map(s => s.trim()).filter(Boolean);
+      if (!name || !spec) return;
+      LAWYERS.unshift({ name, city, spec, langs: langs.length ? langs : ["Italiano"], note: "Profilo demo" });
+      renderLawyers();
+      e.target.reset();
+      toggleLawyerModal(false);
+      showToast("Profilo dimostrativo aggiunto all'elenco.");
+    });
+
+    // =========================================================================
+    // FONTI UFFICIALI
+    // =========================================================================
+    document.getElementById("sources-grid").innerHTML = SOURCES.map(s => `
+      <a href="${s.url}" target="_blank" rel="noopener noreferrer" class="group rounded-2xl border border-hairline bg-white p-5 space-y-2 hover:border-brand transition-colors">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-semibold text-ink group-hover:text-brand">${escapeHtml(s.name)}</h3>
+          <span class="text-xs text-gray-400 group-hover:text-brand">↗</span>
+        </div>
+        <p class="text-xs text-gray-600 leading-relaxed">${escapeHtml(s.desc)}</p>
+      </a>
+    `).join("");
+
+    // =========================================================================
+    // INIZIALIZZAZIONE
+    // =========================================================================
+    setActiveTab("assistente");
+    initChat();
+    renderGuides();
+    renderDocFields();
+    renderTracker();
+    renderLawyers();
+  </script>
+</body>
+</html>
+```
